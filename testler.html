@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testler — kontrast</title>
+  <meta name="description" content="kontrast renk motorunun test sonuçları: WCAG referans değerleri, sınır durumları ve öneri algoritması.">
+  <meta name="theme-color" content="#f6f6f3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23131519'/%3E%3Cpath d='M50 16a34 34 0 0 1 0 68z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/kontrast.css">
+  <style>
+    .test-ozet {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 6px 0 22px;
+      padding: 16px 20px;
+      border-radius: var(--yaricap);
+      border: 1px solid var(--cizgi);
+      background: var(--kart);
+    }
+    .test-ozet-sayi { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .test-ozet-sayi.gecer { color: var(--gecer); }
+    .test-ozet-sayi.gecmez { color: var(--gecmez); }
+    .test-ozet-metin { font-size: 14px; color: var(--soluk); }
+
+    .test-liste { border: 1px solid var(--cizgi); border-radius: var(--yaricap); overflow: hidden; background: var(--kart); }
+    .test-satir {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--cizgi-silik);
+      font-size: 14px;
+    }
+    .test-satir:last-child { border-bottom: 0; }
+    .test-isaret { font-weight: 700; flex: 0 0 auto; width: 18px; }
+    .test-satir.gecer .test-isaret { color: var(--gecer); }
+    .test-satir.gecmez .test-isaret { color: var(--gecmez); }
+    .test-ad { flex: 1 1 auto; }
+    .test-ayrinti { font-family: var(--mono); font-size: 11.5px; color: var(--soluk); }
+    .test-not { margin-top: 18px; font-size: 13px; color: var(--soluk); }
+    .test-not code { font-size: 12px; }
+
+    .test-ozet, .test-liste, .test-not {
+      width: 100%;
+      max-width: 900px;
+      margin-inline: auto;
+    }
+    .test-ozet { margin-top: 6px; margin-bottom: 22px; }
+  </style>
+</head>
+<body>
+  <a class="atla" href="#sonuc">Sonuçlara geç</a>
+
+  <header class="ust">
+    <div class="kap ust-ic">
+      <p class="marka"><a href="index.html" style="color:inherit;text-decoration:none">kontrast</a></p>
+      <nav class="ust-menu" aria-label="Bağlantılar">
+        <a href="index.html">Araç</a>
+        <a href="testler.js">testler.js</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="kap">
+    <section class="giris">
+      <h1>Renk motoru testleri</h1>
+      <p class="giris-alt">Bilinen WCAG değerleri, sınır durumları ve öneri algoritması bu sayfada çalıştırılır.
+      Testler tarayıcıda çalışır; hiçbir şey gönderilmez.</p>
+    </section>
+
+    <div id="sonuc">
+      <div class="test-ozet" id="ozet">
+        <span class="test-ozet-sayi" id="ozet-sayi">—</span>
+        <span class="test-ozet-metin" id="ozet-metin">Testler çalıştırılıyor…</span>
+      </div>
+      <ol class="test-liste" id="liste"></ol>
+    </div>
+
+    <p class="test-not">Aynı paket komut satırında da çalışır: <code>node testler.js</code> — çıkış kodu 0 ise tümü geçti.</p>
+  </main>
+
+  <footer class="alt">
+    <div class="kap alt-ic">
+      <p>kontrast · MIT lisansı</p>
+      <p><a href="index.html">Araca dön</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/renk.js"></script>
+  <script src="testler.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var sonuc = window.testleriCalistir();
+      var sayi = document.getElementById("ozet-sayi");
+      var metin = document.getElementById("ozet-metin");
+      var liste = document.getElementById("liste");
+
+      sayi.textContent = sonuc.gecen + "/" + sonuc.toplam;
+      sayi.className = "test-ozet-sayi " + (sonuc.basarili ? "gecer" : "gecmez");
+      metin.textContent = sonuc.basarili
+        ? "Tüm testler geçti. Renk motoru beklenen davranışı gösteriyor."
+        : (sonuc.toplam - sonuc.gecen) + " test başarısız.";
+
+      sonuc.sonuclar.forEach(function (s) {
+        var li = document.createElement("li");
+        li.className = "test-satir " + (s.gecti ? "gecer" : "gecmez");
+
+        var isaret = document.createElement("span");
+        isaret.className = "test-isaret";
+        isaret.setAttribute("aria-hidden", "true");
+        isaret.textContent = s.gecti ? "✓" : "×";
+
+        var ad = document.createElement("span");
+        ad.className = "test-ad";
+        ad.textContent = s.ad;
+
+        li.appendChild(isaret);
+        li.appendChild(ad);
+
+        if (s.ayrinti && !s.gecti) {
+          var ayrinti = document.createElement("span");
+          ayrinti.className = "test-ayrinti";
+          ayrinti.textContent = s.ayrinti;
+          li.appendChild(ayrinti);
+        }
+        liste.appendChild(li);
+      });
+    })();
+  </script>
+</body>
+</html>

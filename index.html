@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kontrast — WCAG renk kontrastı denetleyici</title>
+  <meta name="description" content="İki rengin WCAG 2.2 kontrast oranını hesaplar, AA ve AAA eşiklerini gösterir, hedefe ulaşan en yakın tonu önerir. Tarayıcıda çalışır; hiçbir renk sunucuya gönderilmez.">
+  <meta name="author" content="june13n1">
+  <meta name="theme-color" content="#f6f6f3">
+  <link rel="canonical" href="https://june13n1.github.io/kontrast/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="kontrast">
+  <meta property="og:url" content="https://june13n1.github.io/kontrast/">
+  <meta property="og:title" content="kontrast — WCAG renk kontrastı denetleyici">
+  <meta property="og:description" content="Kontrast oranını ölç, AA/AAA eşiklerini gör, hedefe ulaşan en yakın tonu bul.">
+  <meta property="og:image" content="https://june13n1.github.io/kontrast/og-kapak.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="kontrast — renk kontrastı ölçme aracı">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23131519'/%3E%3Cpath d='M50 16a34 34 0 0 1 0 68z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/kontrast.css">
+</head>
+<body>
+  <a class="atla" href="#olcum">Sonuçlara geç</a>
+
+  <header class="ust">
+    <div class="kap ust-ic">
+      <p class="marka">kontrast</p>
+      <nav class="ust-menu" aria-label="Bağlantılar">
+        <a href="#nasil">Nasıl çalışır</a>
+        <a href="testler.html">Testler</a>
+        <a href="https://github.com/june13n1/kontrast" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="kap">
+    <section class="giris">
+      <h1>İki rengin gerçekten okunur olup olmadığını ölç.</h1>
+      <p class="giris-alt">WCAG 2.2 formülüyle kontrast oranı, AA/AAA eşikleri ve hedefe ulaşan en yakın ton. Kayıt yok, sunucu yok.</p>
+    </section>
+
+    <div class="duzen">
+      <section class="panel" aria-labelledby="renkler-baslik">
+        <h2 class="kucuk-baslik" id="renkler-baslik">Renkler</h2>
+
+        <div class="renk" data-rol="metin">
+          <div class="renk-ust">
+            <label class="renk-etiket" for="metin-hex">Yazı rengi</label>
+            <span class="renk-kod" id="metin-rgb">rgb(119 119 119)</span>
+          </div>
+          <div class="renk-satir">
+            <input class="renk-secici" type="color" id="metin-secici" value="#777777" aria-label="Yazı rengini seç">
+            <input class="renk-girdi" type="text" id="metin-hex" value="#777777" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="metin-hata" aria-label="Yazı rengi kodu">
+            <button class="dugme dugme-damla" type="button" id="metin-damla" hidden title="Ekrandan renk seç" aria-label="Ekrandan yazı rengi seç">⌖</button>
+          </div>
+          <p class="hata" id="metin-hata" role="alert" hidden></p>
+        </div>
+
+        <div class="takas-satir">
+          <button class="dugme dugme-takas" type="button" id="takas" aria-label="Yazı ve arka plan renklerini takas et">
+            <span aria-hidden="true">⇅</span> Takas
+          </button>
+        </div>
+
+        <div class="renk" data-rol="arka">
+          <div class="renk-ust">
+            <label class="renk-etiket" for="arka-hex">Arka plan</label>
+            <span class="renk-kod" id="arka-rgb">rgb(255 255 255)</span>
+          </div>
+          <div class="renk-satir">
+            <input class="renk-secici" type="color" id="arka-secici" value="#ffffff" aria-label="Arka plan rengini seç">
+            <input class="renk-girdi" type="text" id="arka-hex" value="#FFFFFF" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="arka-hata" aria-label="Arka plan rengi kodu">
+            <button class="dugme dugme-damla" type="button" id="arka-damla" hidden title="Ekrandan renk seç" aria-label="Ekrandan arka plan rengi seç">⌖</button>
+          </div>
+          <p class="hata" id="arka-hata" role="alert" hidden></p>
+        </div>
+
+        <div class="hedef-satir">
+          <label class="renk-etiket" for="hedef">Hedef</label>
+          <select id="hedef" class="secim">
+            <option value="aa-normal">AA · normal metin — 4.5:1</option>
+            <option value="aa-buyuk">AA · büyük metin — 3:1</option>
+            <option value="aaa-normal">AAA · normal metin — 7:1</option>
+            <option value="aaa-buyuk">AAA · büyük metin — 4.5:1</option>
+          </select>
+        </div>
+
+        <div class="hizli">
+          <p class="hizli-baslik">Hazır örnekler</p>
+          <div class="cipler" id="ornekler"></div>
+        </div>
+
+        <div class="hizli" id="gecmis-alan" hidden>
+          <p class="hizli-baslik">Son kullandıkların</p>
+          <div class="cipler" id="gecmis"></div>
+        </div>
+      </section>
+
+      <section class="sonuc" id="olcum" aria-labelledby="sonuc-baslik">
+        <h2 class="gizli" id="sonuc-baslik">Sonuç</h2>
+
+        <div class="oran-blok">
+          <p class="oran-etiket">Kontrast oranı</p>
+          <p class="oran"><span id="oran">4.48</span><span class="oran-birim">:1</span></p>
+          <p class="oran-yorum" id="oran-yorum">Yalnızca büyük metin ve arayüz bileşenleri için yeterli. Hedef: AA · normal metin (4.5:1).</p>
+        </div>
+
+        <div class="onizleme" id="onizleme">
+          <p class="onizleme-baslik" id="on-baslik">Başlık örneği</p>
+          <p class="onizleme-metin" id="on-metin">Bu, 16 piksel gövde metninin bu renklerle nasıl göründüğüdür.
+          Uzun bir paragraf yazmaya gerek yok; birkaç kelime yeter.</p>
+          <p class="onizleme-kucuk" id="on-kucuk">12 piksel ikincil metin — en zayıf halka.</p>
+          <p class="onizleme-not" id="on-not">Büyük metin: 24 px ve üzeri, ya da 18.66 px ve üzeri kalın.</p>
+        </div>
+
+        <ul class="rozetler" id="rozetler" aria-label="WCAG seviyeleri"></ul>
+      </section>
+    </div>
+
+    <section class="oneri-alani" aria-labelledby="oneri-baslik">
+      <div class="bolum-ust">
+        <h2 class="bolum-baslik" id="oneri-baslik">Hedefe ulaşmak için</h2>
+        <p class="bolum-alt" id="oneri-aciklama">Tonu koruyup yalnızca açıklığı değiştirerek en yakın çözümü önerir.</p>
+      </div>
+      <div class="oneri-izgara" id="oneriler"></div>
+    </section>
+
+    <section class="ayrinti" aria-labelledby="ayrinti-baslik">
+      <h2 class="bolum-baslik" id="ayrinti-baslik">Hesabın ayrıntısı</h2>
+      <div class="ayrinti-izgara">
+        <div class="kart formul">
+          <h3>Formül</h3>
+          <p class="formul-satir"><span class="formul-ad">L<sub>yazı</sub></span> <span id="l-metin">0.1845</span></p>
+          <p class="formul-satir"><span class="formul-ad">L<sub>arka</sub></span> <span id="l-arka">1.0000</span></p>
+          <p class="formul-satir formul-islem"><span class="formul-ad">oran</span> <span id="formul-islem">(1.0500) / (0.2345)</span></p>
+          <p class="formul-satir formul-sonuc"><span class="formul-ad">sonuç</span> <span id="formul-sonuc">4.48:1</span></p>
+          <details>
+            <summary>Bağıl parlaklık nasıl hesaplanır?</summary>
+            <p>Her kanal 0–1 aralığına indirilir, ardından doğrusallaştırılır:
+            <code>c ≤ 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055)<sup>2.4</sup></code>.
+            Parlaklık <code>0.2126 R + 0.7152 G + 0.0722 B</code> ile toplanır.
+            Oran her zaman açık rengin üzerine kurulur: <code>(L<sub>açık</sub> + 0.05) / (L<sub>koyu</sub> + 0.05)</code>.</p>
+          </details>
+        </div>
+
+        <div class="kart tablo-kart">
+          <h3>Eşikler</h3>
+          <table class="esik-tablo">
+            <caption class="gizli">WCAG 2.2 kontrast eşikleri ve bu renk çiftinin durumu</caption>
+            <thead>
+              <tr><th scope="col">Kullanım</th><th scope="col">Seviye</th><th scope="col">Eşik</th><th scope="col">Durum</th></tr>
+            </thead>
+            <tbody id="esik-tablo"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="nasil" id="nasil" aria-labelledby="nasil-baslik">
+      <h2 class="bolum-baslik" id="nasil-baslik">Nasıl çalışır</h2>
+      <div class="nasil-izgara">
+        <div class="nasil-madde">
+          <h3>Formül açık</h3>
+          <p>Hesap WCAG 2.2 tanımına birebir uyar: sRGB doğrusallaştırma, bağıl parlaklık ve
+          <code>(L<sub>açık</sub> + 0.05) / (L<sub>koyu</sub> + 0.05)</code>. Yuvarlama yok, gösterimde iki hane var.</p>
+        </div>
+        <div class="nasil-madde">
+          <h3>Veri sende kalır</h3>
+          <p>Sayfa tamamen tarayıcıda çalışır; seçtiğin renkler hiçbir sunucuya gönderilmez.
+          İnternet olmadan da açılır.</p>
+        </div>
+        <div class="nasil-madde">
+          <h3>Öneri gerçekten en yakın</h3>
+          <p>Ton ve doygunluk korunur, yalnızca açıklık değişir. Hedefi geçen adaylar arasından
+          orijinal renge en az uzak olan seçilir.</p>
+        </div>
+        <div class="nasil-madde">
+          <h3>Test edilmiş</h3>
+          <p>Renk motoru 59 testle doğrulanıyor: bilinen WebAIM değerleri, sınır durumları ve
+          öneri algoritması. <a href="testler.html">Testleri tarayıcıda çalıştır</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="canli" id="duyuru" aria-live="polite"></p>
+  </main>
+
+  <footer class="alt">
+    <div class="kap alt-ic">
+      <p>kontrast · MIT lisansı · WCAG 2.2 (1.4.3, 1.4.6, 1.4.11)</p>
+      <p><a href="testler.html">Testler</a> · <a href="https://github.com/june13n1/kontrast">Kaynak kod</a></p>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="kap noscript">Bu araç hesaplama için JavaScript kullanır. Tarayıcında JavaScript'i açman gerekiyor.</p>
+  </noscript>
+
+  <script src="assets/renk.js"></script>
+  <script src="assets/uygulama.js" defer></script>
+</body>
+</html>
